@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EF3 — Askour Sabrina · BTS SIO SISR 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue:       #1565C0;
+  --blue-dark:  #0D3B7A;
+  --blue-light: #1E88E5;
+  --blue-pale:  #E8F1FC;
+  --teal:       #00897B;
+  --teal-pale:  #E0F2F1;
+  --white:      #FFFFFF;
+  --bg:         #F4F7FC;
+  --card:       #FFFFFF;
+  --border:     #DDE3EF;
+  --text:       #1A202C;
+  --muted:      #5A6580;
+  --light-muted:#8C9BB5;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --sh:   0 2px 12px rgba(13,59,122,0.09);
+  --sh-md:0 6px 24px rgba(13,59,122,0.13);
+  --sh-lg:0 12px 40px rgba(13,59,122,0.17);
+}
+html,body { height:100%; font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
+
+/* ── SLIDESHOW ── */
+.deck { width:100vw; height:100vh; position:relative; }
+.slide {
+  position:absolute; inset:0; opacity:0; pointer-events:none;
+  transform:translateX(50px);
+  transition:opacity .4s cubic-bezier(.4,0,.2,1), transform .4s cubic-bezier(.4,0,.2,1);
+  display:flex; flex-direction:column;
+}
+.slide.active { opacity:1; pointer-events:all; transform:translateX(0); }
+.slide.out    { opacity:0; transform:translateX(-50px); }
+
+/* ── NAV ── */
+.nav {
+  position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%);
+  z-index:99; display:flex; align-items:center; gap:.9rem;
+  background:rgba(255,255,255,.94); backdrop-filter:blur(10px);
+  border:1px solid var(--border); border-radius:50px;
+  padding:8px 18px; box-shadow:var(--sh-md);
+}
+.nbtn {
+  width:36px; height:36px; border-radius:50%; border:1.5px solid var(--border);
+  background:var(--white); cursor:pointer; font-size:1rem; color:var(--blue);
+  display:flex; align-items:center; justify-content:center; font-weight:700;
+  transition:background .18s, border-color .18s, transform .12s;
+}
+.nbtn:hover { background:var(--blue-pale); border-color:var(--blue); transform:scale(1.06); }
+.nbtn:disabled { opacity:.3; cursor:not-allowed; transform:none; }
+.ndots { display:flex; gap:6px; align-items:center; }
+.ndot { width:7px; height:7px; border-radius:50%; background:var(--border); cursor:pointer; transition:background .2s, transform .2s; }
+.ndot.on { background:var(--blue); transform:scale(1.4); }
+.ncnt { font-size:.78rem; color:var(--light-muted); font-weight:500; min-width:40px; text-align:center; }
+.hint { position:fixed; top:1rem; right:1.2rem; font-size:.7rem; color:var(--light-muted); background:rgba(255,255,255,.85); border:1px solid var(--border); border-radius:6px; padding:3px 9px; z-index:99; }
+
+/* ── INNER LAYOUT ── */
+.inner {
+  flex:1; display:flex; flex-direction:column;
+  padding:2.2rem 3.8rem 5.5rem;
+  background:var(--bg); overflow-y:auto;
+  max-width:1100px; margin:0 auto; width:100%;
+}
+.sh {
+  display:flex; align-items:center; gap:1rem;
+  margin-bottom:1.8rem; padding-bottom:1rem;
+  border-bottom:2.5px solid var(--blue-pale);
+}
+.stag {
+  font-family:'Outfit',sans-serif; font-size:.7rem; font-weight:700;
+  color:var(--blue); letter-spacing:.12em; text-transform:uppercase;
+  background:var(--blue-pale); padding:3px 11px; border-radius:20px;
+}
+.stitle { font-family:'Outfit',sans-serif; font-size:1.5rem; font-weight:800; color:var(--blue-dark); flex:1; }
+.sico { width:44px;height:44px; border-radius:11px; background:var(--blue); display:flex; align-items:center; justify-content:center; font-size:1.25rem; flex-shrink:0; }
+
+/* ── CARDS ── */
+.card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r-lg); padding:1.3rem 1.5rem; box-shadow:var(--sh); }
+.card:hover { box-shadow:var(--sh-md); }
+.card h3 { font-family:'Outfit',sans-serif; font-size:.95rem; font-weight:700; color:var(--blue-dark); margin-bottom:.5rem; }
+.card p { font-size:.87rem; color:var(--muted); line-height:1.7; }
+.card p strong { color:var(--text); }
+
+/* ── GRID HELPERS ── */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.1rem; }
+.g2l { display:grid; grid-template-columns:270px 1fr; gap:2rem; align-items:start; }
+.full { grid-column: span 2; }
+
+/* ── HIGHLIGHT BOX ── */
+.hl {
+  border-radius:var(--r-md); padding:1rem 1.4rem;
+  display:flex; gap:12px; align-items:flex-start;
+  font-size:.88rem; line-height:1.65;
+}
+.hl.blue { background:var(--blue-pale); border-left:4px solid var(--blue); color:var(--blue-dark); }
+.hl.teal { background:var(--teal-pale); border-left:4px solid var(--teal); color:#004D40; }
+.hl.amber { background:#FFF8E1; border:1.5px solid #FFD54F; color:#4E342E; }
+.hl p strong { color:inherit; }
+
+/* ── BULLET LIST ── */
+.blist { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+.blist li { display:flex; align-items:flex-start; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-md); padding:.75rem 1rem; font-size:.86rem; color:var(--muted); line-height:1.6; box-shadow:var(--sh); }
+.blist li strong { color:var(--text); }
+.bicon { flex-shrink:0; font-size:.95rem; margin-top:1px; }
+
+/* ── CERT FAKSIMILE ── */
+.cert-card {
+  border-radius:var(--r-lg); overflow:hidden;
+  border:2px solid var(--border); box-shadow:var(--sh-lg);
+  background:var(--card);
+}
+.cert-top { padding:.65rem 1.1rem; color:#fff; font-family:'Outfit',sans-serif; font-weight:700; font-size:.82rem; display:flex; align-items:center; gap:8px; }
+.cert-top.cisco { background:linear-gradient(90deg,#0D3B7A,#1565C0); }
+.cert-top.ebios { background:linear-gradient(90deg,#00695C,#00897B); }
+.cert-body {
+  padding:1.4rem 1.2rem; text-align:center;
+  background:linear-gradient(170deg,#fff 60%,#EBF3FF);
+  display:flex; flex-direction:column; align-items:center; gap:.3rem;
+}
+.cert-body.eb { background:linear-gradient(170deg,#fff 60%,#E0F2F1); }
+.cert-seal { font-size:2.6rem; margin-bottom:.3rem; }
+.cert-given { font-size:.68rem; color:var(--light-muted); text-transform:uppercase; letter-spacing:.08em; }
+.cert-name { font-family:'Outfit',sans-serif; font-size:1.15rem; font-weight:900; color:var(--blue); }
+.cert-name.eb { color:var(--teal); }
+.cert-for { font-size:.68rem; color:var(--light-muted); }
+.cert-module { font-family:'Outfit',sans-serif; font-size:.85rem; font-weight:700; color:var(--blue); margin:.1rem 0; }
+.cert-module.eb { color:var(--teal); }
+.cert-org { font-size:.68rem; color:var(--light-muted); line-height:1.5; }
+.cert-date { margin-top:.6rem; background:var(--blue-pale); color:var(--blue-dark); border-radius:6px; padding:4px 14px; font-size:.75rem; font-weight:700; display:inline-block; }
+.cert-date.eb { background:var(--teal-pale); color:#004D40; }
+.cert-sign { font-size:.65rem; color:var(--light-muted); font-style:italic; margin-top:.3rem; }
+.cert-meta { padding:.9rem 1.1rem; background:var(--bg); border-top:1px solid var(--border); display:flex; flex-direction:column; gap:.45rem; }
+.cert-meta-row { display:flex; align-items:flex-start; gap:8px; font-size:.81rem; color:var(--muted); }
+.cert-meta-row strong { color:var(--text); }
+.dot-b { width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:5px; }
+.dot-t { width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:5px; }
+
+/* ── JURY TABLE ── */
+.jury { display:flex; flex-direction:column; gap:.75rem; }
+.jrow { display:flex; gap:14px; align-items:flex-start; background:var(--card); border:1.5px solid var(--border); border-radius:var(--r-lg); padding:1.1rem 1.3rem; box-shadow:var(--sh); }
+.jnum { width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-family:'Outfit',sans-serif;font-weight:800;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+.jq { font-family:'Outfit',sans-serif;font-weight:700;color:var(--blue-dark);font-size:.88rem;margin-bottom:4px; }
+.ja { font-size:.84rem;color:var(--muted);line-height:1.68; }
+.ja strong { color:var(--text); }
+
+/* ══════════════════════════════════════════
+   SLIDE 1 — TITRE
+══════════════════════════════════════════ */
+#s1 {
+  background:linear-gradient(140deg,#07285A 0%,#1155A8 50%,#1E88E5 100%);
+  justify-content:center; align-items:center; text-align:center; padding:3rem;
+  position:relative; overflow:hidden;
+}
+#s1::before { content:''; position:absolute; width:700px;height:700px;border-radius:50%;background:rgba(255,255,255,.04);top:-280px;right:-200px; }
+#s1::after  { content:''; position:absolute; width:450px;height:450px;border-radius:50%;background:rgba(255,255,255,.05);bottom:-200px;left:-150px; }
+.t1-eyebrow {
+  display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  color:rgba(255,255,255,.92); border-radius:30px; padding:6px 22px;
+  font-size:.75rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; margin-bottom:1.8rem;
+}
+.t1-h { font-family:'Outfit',sans-serif; font-size:clamp(2rem,5.5vw,3.5rem); font-weight:900; color:#fff; line-height:1.1; margin-bottom:1rem; }
+.t1-h span { color:#90CAF9; }
+.t1-sub { font-size:1rem; color:rgba(255,255,255,.72); max-width:520px; margin:0 auto 2rem; line-height:1.6; }
+.t1-chips { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.t1-chip { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:9px; padding:8px 18px; font-size:.83rem; font-weight:500; }
+.t1-chip b { color:#90CAF9; }
+
+/* ══ SLIDE 5 — CONCLUSION ══ */
+.conclu-top {
+  background:linear-gradient(130deg,#0D3B7A,#1565C0);
+  border-radius:var(--r-lg); padding:1.7rem 2rem;
+  margin-bottom:1.3rem; display:flex; gap:1.4rem; align-items:center; box-shadow:var(--sh-lg);
+}
+.conclu-ico { font-size:2.8rem; flex-shrink:0; }
+.conclu-top h2 { font-family:'Outfit',sans-serif;font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:5px; }
+.conclu-top p  { color:rgba(255,255,255,.78);font-size:.88rem;line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="hint">← → clavier</div>
+
+<div class="deck">
+
+<!-- ══════════════════════════════════════
+     SLIDE 1 — QUI JE SUIS
+══════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="t1-eyebrow">BTS SIO · Option SISR · Session 2026</div>
+  <h1 class="t1-h">Bonjour, je m'appelle<br><span>Sabrina Askour</span></h1>
+  <p class="t1-sub">Étudiante en BTS Services Informatiques aux Organisations, spécialité SISR.<br>Aujourd'hui je vous présente mon parcours de certification complémentaire dans le domaine de la cybersécurité.</p>
+  <div class="t1-chips">
+    <div class="t1-chip">🎓 BTS SIO SISR · 20 ans</div>
+    <div class="t1-chip">🌐 Cisco Networking Academy</div>
+    <div class="t1-chip">🏛️ EBIOS Risk Manager · ANSSI</div>
+    <div class="t1-chip">📅 Certifications 2025</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 2 — MON PARCOURS
+══════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="inner">
+    <div class="sh">
+      <span class="stag">Partie 1</span>
+      <h2 class="stitle">Mon parcours & mon profil</h2>
+      <div class="sico">👤</div>
+    </div>
+
+    <div class="g2" style="margin-bottom:1.1rem">
+      <div class="card">
+        <h3>🎓 Qui suis-je ?</h3>
+        <p>Je m'appelle <strong>Sabrina Askour</strong>, j'ai <strong>20 ans</strong> et je suis actuellement étudiante en <strong>2ème année de BTS SIO option SISR</strong> (Services Informatiques aux Organisations — Solutions d'Infrastructure, Systèmes et Réseaux).</p>
+      </div>
+      <div class="card">
+        <h3>🖥️ Mon domaine : le SISR</h3>
+        <p>La spécialité SISR forme des techniciens capables d'<strong>administrer des réseaux, des serveurs, des accès et des infrastructures informatiques</strong>. C'est un métier technique, au cœur du système d'information des entreprises.</p>
+      </div>
+      <div class="card">
+        <h3>💼 Mon expérience</h3>
+        <p>Au cours de ma formation, j'ai travaillé sur des projets concrets : <strong>configuration de firewalls pfSense, mise en place d'Active Directory, supervision réseau avec Zabbix, déploiement de GLPI</strong> et bien d'autres missions liées à l'infrastructure.</p>
+      </div>
+      <div class="card">
+        <h3>🚀 Mon projet d'avenir</h3>
+        <p>À l'issue de mon BTS, je compte <strong>poursuivre en Bachelor dans le même domaine</strong>, afin d'approfondir mes compétences en administration systèmes et réseaux, avec une spécialisation en <strong>cybersécurité</strong>.</p>
+      </div>
+    </div>
+
+    <div class="hl blue">
+      <span style="font-size:1.3rem;flex-shrink:0">💡</span>
+      <p>C'est dans ce contexte que j'ai décidé de compléter ma formation BTS par <strong>deux certifications professionnelles en cybersécurité</strong>, obtenues en autonomie en 2025, pour enrichir mon profil et préparer mon avenir.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 3 — POURQUOI LES CERTIFS
+══════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="inner">
+    <div class="sh">
+      <span class="stag">Partie 2</span>
+      <h2 class="stitle">Pourquoi les certifications sont importantes en informatique ?</h2>
+      <div class="sico">📜</div>
+    </div>
+
+    <div class="g3" style="margin-bottom:1.1rem">
+      <div class="card">
+        <h3>🏆 Une preuve concrète de compétence</h3>
+        <p>Une certification, c'est une <strong>validation officielle de vos connaissances</strong> par un organisme reconnu. Elle prouve à un employeur que vous maîtrisez réellement un domaine, au-delà du simple diplôme scolaire.</p>
+      </div>
+      <div class="card">
+        <h3>🌍 Une reconnaissance internationale</h3>
+        <p>Certaines certifications comme celles de <strong>Cisco</strong> sont reconnues dans le monde entier. Elles permettent de se positionner sur le marché du travail à l'échelle mondiale et d'être crédible face aux recruteurs.</p>
+      </div>
+      <div class="card">
+        <h3>📈 Un vrai avantage professionnel</h3>
+        <p>Dans l'informatique, les certifications <strong>distinguent les candidats</strong> lors des recrutements. Elles montrent une motivation personnelle, une capacité d'apprentissage autonome et une expertise ciblée.</p>
+      </div>
+      <div class="card">
+        <h3>🔐 La cybersécurité : un secteur en tension</h3>
+        <p>La cybersécurité est aujourd'hui l'un des secteurs les <strong>plus en demande</strong> en France et en Europe. Les entreprises cherchent activement des profils formés à la sécurité réseau et à la gestion des risques.</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ Directement utile en SISR</h3>
+        <p>En tant que technicien SISR, je configure des <strong>firewalls, des VLANs, des accès à des serveurs</strong>. Ces éléments sont des cibles d'attaques — comprendre la cybersécurité est donc essentiel dans mon métier.</p>
+      </div>
+      <div class="card">
+        <h3>🎯 Compléter ce que le BTS ne couvre pas</h3>
+        <p>Le BTS forme à l'infrastructure, mais <strong>n'approfondît pas la sécurité offensive/défensive ni la gestion formelle des risques</strong>. Ces certifications comblent exactement ce manque de façon professionnelle.</p>
+      </div>
+    </div>
+
+    <div class="hl blue">
+      <span style="font-size:1.3rem;flex-shrink:0">🎯</span>
+      <p>C'est pour toutes ces raisons que j'ai choisi de me certifier sur <strong>deux axes complémentaires</strong> : la cybersécurité technique avec Cisco, et l'analyse de risques avec la méthode EBIOS Risk Manager de l'ANSSI.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 4 — CISCO
+══════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="inner">
+    <div class="sh">
+      <span class="stag">Partie 3</span>
+      <h2 class="stitle">Cisco Networking Academy — Introduction à la Cybersécurité</h2>
+      <div class="sico">🌐</div>
+    </div>
+    <div class="g2l">
+
+      <!-- Fac-similé -->
+      <div>
+        <div class="cert-card">
+          <div class="cert-top cisco">🌐 &nbsp; Certificat officiel Cisco</div>
+          <div class="cert-body">
+            <div class="cert-seal">🛡️</div>
+            <div class="cert-given">Ce certificat est décerné à</div>
+            <div class="cert-name">Sabrina Askour</div>
+            <div class="cert-for">pour avoir réussi le</div>
+            <div class="cert-module">Introduction à la cybersécurité</div>
+            <div class="cert-org">proposé par Networking Academy<br>dans le cadre du programme Cisco Networking Academy.</div>
+            <div class="cert-date">📅 01 novembre 2025</div>
+            <div class="cert-sign">Lynn Bloomer — Réalisatrice · Cisco Networking Academy</div>
+          </div>
+          <div class="cert-meta">
+            <div class="cert-meta-row"><div class="dot-b"></div><div><strong>Organisme :</strong> Cisco Networking Academy</div></div>
+            <div class="cert-meta-row"><div class="dot-b"></div><div><strong>Format :</strong> MooC en ligne — plusieurs modules progressifs</div></div>
+            <div class="cert-meta-row"><div class="dot-b"></div><div><strong>Reconnaissance :</strong> Internationale — plus de 180 pays</div></div>
+            <div class="cert-meta-row"><div class="dot-b"></div><div><strong>Accessible sur :</strong> netacad.com — formation gratuite</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu -->
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div>
+          <p style="font-family:'Outfit',sans-serif;font-weight:700;color:var(--blue-dark);font-size:.95rem;margin-bottom:.7rem;">Qu'est-ce que j'ai appris dans cette formation ?</p>
+          <ul class="blist">
+            <li><span class="bicon">🎯</span><div><strong>Le triptyque CIA</strong> — Les trois piliers fondamentaux de la sécurité informatique : Confidentialité (protéger les données), Intégrité (garantir leur exactitude), Disponibilité (assurer l'accès en permanence)</div></li>
+            <li><span class="bicon">⚠️</span><div><strong>Les cybermenaces actuelles</strong> — Phishing, ransomware, logiciels malveillants, attaques DDoS, ingénierie sociale : comprendre comment elles fonctionnent pour mieux s'en défendre</div></li>
+            <li><span class="bicon">🔥</span><div><strong>Les outils de protection</strong> — Rôle et fonctionnement des firewalls, des antivirus, des systèmes IDS/IPS et des VPN dans la défense d'une infrastructure réseau</div></li>
+            <li><span class="bicon">🔐</span><div><strong>La cryptographie de base</strong> — Chiffrement symétrique et asymétrique, certificats SSL/TLS, sécurité des échanges sur le réseau</div></li>
+            <li><span class="bicon">📋</span><div><strong>Les bonnes pratiques sécurité</strong> — Gestion des mots de passe, politique de mises à jour, sauvegardes régulières, principe du moindre privilège</div></li>
+          </ul>
+        </div>
+        <div class="hl blue">
+          <span style="font-size:1.2rem;flex-shrink:0">🔗</span>
+          <p><strong>Ce que ça m'a apporté concrètement :</strong> Cette certification m'a permis de comprendre les principes de sécurité qui se cachent derrière chaque règle de firewall que je configure en cours ou en stage. Elle m'a beaucoup appris et m'a vraiment donné une longueur d'avance sur la compréhension des risques liés à l'administration réseau.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 5 — EBIOS
+══════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="inner">
+    <div class="sh">
+      <span class="stag">Partie 4</span>
+      <h2 class="stitle">EBIOS Risk Manager — ANSSI</h2>
+      <div class="sico">🏛️</div>
+    </div>
+    <div class="g2l">
+
+      <!-- Fac-similé -->
+      <div>
+        <div class="cert-card">
+          <div class="cert-top ebios">🏛️ &nbsp; Certificat officiel ANSSI</div>
+          <div class="cert-body eb">
+            <div style="font-size:.65rem;color:var(--light-muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.3rem;">🇫🇷 République Française · ANSSI · Club EBIOS</div>
+            <div class="cert-seal">⚙️</div>
+            <div class="cert-given">Le Club EBIOS atteste que</div>
+            <div class="cert-name eb">Askour Sabrina</div>
+            <div class="cert-for">a suivi avec succès à distance le MooC</div>
+            <div class="cert-module eb">Introduction à la méthode EBIOS Risk Manager</div>
+            <div class="cert-org">d'une durée de 3 heures<br>Fait à Paris</div>
+            <div class="cert-date eb">📅 21 octobre 2025</div>
+            <div class="cert-sign">Club EBIOS — sous l'égide de l'ANSSI</div>
+          </div>
+          <div class="cert-meta">
+            <div class="cert-meta-row"><div class="dot-t"></div><div><strong>Organisme :</strong> Club EBIOS / ANSSI (agence nationale française)</div></div>
+            <div class="cert-meta-row"><div class="dot-t"></div><div><strong>Format :</strong> MooC à distance — 3 heures de formation</div></div>
+            <div class="cert-meta-row"><div class="dot-t"></div><div><strong>Reconnaissance :</strong> Méthode nationale officielle de la France</div></div>
+            <div class="cert-meta-row"><div class="dot-t"></div><div><strong>Utilisée par :</strong> DSI, entreprises, audits ISO 27001</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu -->
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div>
+          <p style="font-family:'Outfit',sans-serif;font-weight:700;color:var(--blue-dark);font-size:.95rem;margin-bottom:.7rem;">Qu'est-ce qu'EBIOS Risk Manager ?</p>
+          <ul class="blist">
+            <li><span class="bicon">🎯</span><div><strong>Atelier 1 — Cadrage & socle de sécurité :</strong> On définit le périmètre de l'étude, les valeurs métier à protéger et les biens supports (serveurs, réseaux, logiciels, données)</div></li>
+            <li><span class="bicon">👤</span><div><strong>Atelier 2 — Sources de risque :</strong> On identifie qui peut attaquer : hackers, concurrents, employés malveillants — on évalue leurs motivations et leurs capacités</div></li>
+            <li><span class="bicon">🗺️</span><div><strong>Atelier 3 — Scénarios stratégiques :</strong> On cartographie les chemins d'attaque possibles à haut niveau (exemple : une attaque via un fournisseur tiers)</div></li>
+            <li><span class="bicon">⚙️</span><div><strong>Atelier 4 — Scénarios opérationnels :</strong> On détaille techniquement chaque attaque : exploitation de faille, mouvement latéral dans le réseau, exfiltration de données</div></li>
+            <li><span class="bicon">✅</span><div><strong>Atelier 5 — Traitement du risque :</strong> On priorise les mesures de sécurité à mettre en place, on évalue les risques résiduels et on formalise un plan d'action pour l'organisation</div></li>
+          </ul>
+        </div>
+        <div class="hl teal">
+          <span style="font-size:1.2rem;flex-shrink:0">🔗</span>
+          <p><strong>Ce que ça m'a apporté concrètement :</strong> Grâce à EBIOS RM, j'ai compris qu'administrer un réseau c'est aussi savoir identifier et gérer ses risques. Cette méthode m'a appris à raisonner de façon structurée sur la sécurité, ce qui est un vrai avantage pour mon futur poste d'administrateur réseau & sécurité.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 6 — CONCLUSION
+══════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="inner">
+    <div class="sh">
+      <span class="stag">Conclusion</span>
+      <h2 class="stitle">Ce que ces certifications m'ont apporté</h2>
+      <div class="sico">🎓</div>
+    </div>
+
+    <div class="conclu-top">
+      <div class="conclu-ico">🏆</div>
+      <div>
+        <h2>Deux certifications officielles obtenues en 2025</h2>
+        <p>Cisco Introduction à la Cybersécurité (01/11/2025) · EBIOS Risk Manager ANSSI (21/10/2025)<br>Ces deux formations ont été une vraie opportunité d'apprentissage, très enrichissante et très avantageuse pour mon parcours professionnel.</p>
+      </div>
+    </div>
+
+    <div class="g3" style="margin-bottom:1.1rem">
+      <div class="card">
+        <h3>📚 Beaucoup appris</h3>
+        <p>Ces certifications m'ont permis d'<strong>acquérir des connaissances solides en cybersécurité</strong> que je n'aurais pas obtenues uniquement avec le BTS. J'ai découvert de nouveaux concepts, de nouvelles méthodes et une façon de penser la sécurité informatique.</p>
+      </div>
+      <div class="card">
+        <h3>💼 Un vrai avantage professionnel</h3>
+        <p>Sur un CV ou lors d'un entretien, avoir des certifications <strong>Cisco et ANSSI à 20 ans</strong> montre de l'initiative, de la curiosité et une vraie volonté de progresser. C'est un atout concret et immédiat sur le marché de l'emploi.</p>
+      </div>
+      <div class="card">
+        <h3>🔗 Directement applicable</h3>
+        <p>Les connaissances apprises ont été <strong>utilisées directement en cours et en stage</strong> : mieux comprendre les règles de firewall, raisonner sur les risques d'une infrastructure, justifier mes choix techniques de façon structurée.</p>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:1.1rem">
+      <div class="card">
+        <h3>🎯 La complémentarité des deux certifs</h3>
+        <p>Cisco m'a donné la <strong>vision technique</strong> (comment fonctionnent les attaques, comment s'en défendre). EBIOS RM m'a donné la <strong>vision méthodologique</strong> (comment analyser et gérer les risques de façon structurée). Ensemble, elles forment une base solide en sécurité.</p>
+      </div>
+      <div class="card">
+        <h3>🚀 Et maintenant ?</h3>
+        <p>L'année prochaine, je compte poursuivre en <strong>Bachelor dans le domaine informatique</strong>, avec l'objectif de me spécialiser davantage en cybersécurité. Ces certifications sont un premier pas concret dans cette direction, et je compte continuer à me former.</p>
+      </div>
+    </div>
+
+    <div class="hl amber">
+      <span style="font-size:1.3rem;flex-shrink:0">💬</span>
+      <p>Ces certifications ont été une expérience vraiment <strong>enrichissante et avantageuse</strong> pour moi. Elles m'ont permis d'apprendre énormément en dehors des cours, de mieux comprendre les enjeux de la cybersécurité dans mon futur métier, et de construire un profil professionnel plus complet. <strong>Je vous remercie pour votre attention et reste disponible pour toutes vos questions.</strong></p>
+    </div>
+  </div>
+</div>
+
+</div><!-- .deck -->
+
+<!-- NAV BAR -->
+<div class="nav">
+  <button class="nbtn" id="pb" onclick="go(-1)" disabled>&#8592;</button>
+  <div class="ndots" id="dc"></div>
+  <span class="ncnt" id="ct">1 / 6</span>
+  <button class="nbtn" id="nb" onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const T=slides.length;
+let C=0;
+const dc=document.getElementById('dc');
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='ndot'+(i===0?' on':'');
+  d.onclick=()=>to(i);
+  dc.appendChild(d);
+});
+function to(n){
+  slides[C].classList.remove('active');
+  slides[C].classList.add('out');
+  const prev=C;
+  setTimeout(()=>slides[prev].classList.remove('out'),420);
+  C=n;
+  slides[C].classList.add('active');
+  document.querySelectorAll('.ndot').forEach((d,i)=>d.classList.toggle('on',i===C));
+  document.getElementById('ct').textContent=(C+1)+' / '+T;
+  document.getElementById('pb').disabled=C===0;
+  document.getElementById('nb').disabled=C===T-1;
+}
+function go(d){const n=C+d;if(n>=0&&n<T)to(n);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+</script>
+</body>
+</html>
